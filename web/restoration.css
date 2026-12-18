@@ -1,0 +1,157 @@
+/* Shared typography and controls come from experiment.css. */
+.intro { padding-block:20px 27px }
+.intro-title { display:flex; gap:15px; flex-wrap:wrap; align-items:center }
+#focus-link { padding:6px 12px; font-size:12px }
+#screening-note { margin-top:5px; font-size:12px; color:#ddd }
+#focus { scroll-margin-top:14px }
+#focus-seeds { font-size:13px; color:#aaa }
+#focus strong { font-weight:550; color:white }
+#focus-table { margin:18px 0; font-size:13px }
+#focus-table td,#focus-table th { padding:11px 6px }
+#focus-table td { color:#ddd }
+#focus-table td:nth-child(3),#focus-table td:nth-child(5),#focus-table td.below { color:white; font-weight:590 }
+#focus-table td:nth-child(n+6) { font-family:ui-monospace,monospace; font-size:12px }
+#focus-table small { display:block; color:#939393; font-size:11px; font-weight:420 }
+#focus-raw p { font-family:ui-monospace,monospace; font-size:12px; overflow-wrap:anywhere; max-width:none }
+.settings,.baseline,.row-tools,.chosen-title,.member,.member>span,.estimate>div { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.settings { border-top:1px solid #383838; padding:20px 0 }
+.settings .switch button { min-width:94px }
+.baseline { padding:17px 22px; border:1px solid var(--line); background:#0c0c0c; border-radius:12px; gap:24px }
+.baseline h2 { font-size:15px }
+#baseline-name { display:block; color:var(--muted); font-size:12px; font-weight:420; margin-top:1px }
+#baseline { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; width:62% }
+#baseline dd { line-height:1.25 }
+.workspace { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(390px,1fr); gap:var(--gap); padding:32px 0 }
+.ranking { border:0; padding:0; min-width:0; --names:174px; --number:84px }
+.ranking .heading { margin-bottom:8px }
+.ranking p,aside p { font-size:13px }
+.ranking strong { color:#eee; font-weight:600 }
+.row-tools { margin:21px 0 13px; flex-wrap:wrap; gap:10px }
+.row-tools .switch button { padding-inline:13px }
+.row-tools .search { flex:1; min-width:155px; max-width:231px; font-size:12px; padding:9px 12px }
+.row-tools .search input { font:12px/1.5 ui-monospace,monospace }
+.row-caption,.result { display:grid; grid-template-columns:var(--names) minmax(0,1fr) var(--number); align-items:center; text-align:right; padding-inline:10px; width:100% }
+.row-caption { font-size:11px; color:#aaa; border-bottom:1px solid var(--line); padding-block:7px }
+#count,#scale>span:first-child { text-align:left }
+#scale { display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center }
+#scale>span:nth-child(2) { text-align:center }
+#rows { max-height:clamp(416px,58vh,660px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:#393939 #080808 }
+.result { min-height:53px; border-bottom:1px solid #1c1c1c; color:#bbb; font-size:13px }
+.result:hover,.member:hover { background:#101010 }
+.result[aria-pressed=true] { box-shadow:inset 2px 0 white; background:#191919; color:#fff }
+.result:focus-visible,.member:focus-visible { outline-offset:-2px }
+.result>span:first-child { text-align:left; line-height:1.35 }
+.result code,.member code { display:block; color:#d9d9d9; font-size:11.5px }
+.result small { font-size:11px; color:#929292 }
+.result code+code { color:#a3a3a3 }
+#rows svg { width:100%; height:53px; stroke:none; fill:none; overflow:visible }
+#rows .origin { stroke:#444; stroke-width:1 }
+#rows .bar { fill:#999 }
+#rows .loss { fill:#dedede }
+#rows .interval { stroke:#888; stroke-width:1 }
+#rows .point { fill:#fff }
+#rows [aria-pressed=true] .bar { fill:white }
+#rows [aria-pressed=true] .interval { stroke:#e0e0e0 }
+#empty,#no-detail { padding-block:55px; text-align:center }
+#reset,#back-group,#jump { color:#eee; font-size:12px; text-decoration:underline; text-underline-offset:4px }
+#jump { display:none }
+#detail { scroll-margin-top:20px; padding-left:clamp(22px,2.8vw,40px) }
+#detail h2 { font-size:18px }
+#identifiers { margin:13px 0 16px }
+#identifiers div { margin-top:5px }
+#identifiers dd { color:#ddd; font-size:13px }
+#identifiers code { font-size:13px; color:white }
+.estimate { padding:14px 0 17px; border-top:1px solid var(--line) }
+.estimate p { margin:0; font-size:12px }
+.estimate>div { justify-content:start; margin:4px 0 5px; gap:12px }
+#effect { font-size:clamp(31px,3vw,42px); letter-spacing:-.045em; font-weight:540; line-height:1.2 }
+#direction { color:#ccc; font-size:13px }
+#detail table { font-size:12px }
+#detail th,#detail td { padding:7px 6px }
+#detail th { font-weight:450; color:#bcbcbc }
+#detail thead { position:static }
+#detail td { color:#d9d9d9 }
+#detail .current-sample { background:#ffffff08; color:white }
+#contrast .interval-row td { font-size:11px; white-space:normal }
+#detail .note,#control-note,#membership p { font-size:12px; margin-top:10px }
+#matched,#membership { margin-top:22px }
+#matched h3,#membership h3 { font-size:15px }
+#matched table,#members { margin-top:10px }
+#members { max-height:245px; overflow:auto; scrollbar-width:thin }
+.member { text-align:left; padding:9px 6px; border-bottom:1px solid var(--line); width:100%; color:#ddd; font-size:12px }
+.member>span { gap:4px }
+.member>span:last-child { white-space:nowrap }
+.method { display:grid; grid-template-columns:repeat(3,1fr); gap:20px var(--gap) }
+.method h2 { grid-column:1/-1 }
+.method h3 { font-size:15px; margin-bottom:6px }
+.method p { color:#aaa; font-size:13px }
+@media (max-width:1080px) {
+  .workspace { grid-template-columns:minmax(0,1.5fr) minmax(354px,1fr) }
+  .ranking { --names:148px; --number:69px }
+  .result code { font-size:10.6px }
+  .row-tools .switch button { padding-inline:10px }
+  #detail th,#detail td { padding:7px 4px }
+  #detail table { font-size:11.5px }
+}
+@media (max-width:850px) {
+  #focus .heading { flex-wrap:wrap; gap:6px }
+  #focus-table,#focus-table tbody { display:block }
+  #focus-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  #focus-table tbody tr { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--line); padding:11px 0; gap:8px }
+  #focus-table td,#focus-table th { display:block; padding:0; border:0; text-align:left }
+  #focus-table th { grid-column:1/-1; display:flex; align-items:center; gap:10px; font-weight:610 }
+  #focus-table td::before { content:attr(data-label); display:block; color:#999; font:11px/1.7 -apple-system,sans-serif }
+  .workspace,.method { display:flex; flex-direction:column }
+  .workspace { padding:24px 0 }
+  #detail { padding-left:0; padding-top:20px }
+  #detail table { font-size:13px }
+  #rows { max-height:340px }
+  #jump { display:inline-block; margin-top:12px }
+  #jump[hidden] { display:none }
+  .baseline { padding:13px 15px }
+  #baseline { width:auto; gap:18px }
+  .settings .switch button { padding-inline:12px; min-width:0 }
+  .intro { gap:14px; padding-block:16px 22px }
+}
+@media (max-width:620px) {
+  .intro-title { gap:7px; margin-bottom:6px }
+  #focus-table tbody tr { grid-template-columns:repeat(2,1fr) }
+  #focus-link { padding:5px 9px; font-size:11px }
+  .settings,.baseline { align-items:stretch; flex-direction:column }
+  .settings { padding:15px 0; gap:11px }
+  .switch,.row-tools .switch,.row-tools .search { width:100%; max-width:none }
+  .switch button { flex:1; padding:6px 8px }
+  .baseline { gap:12px }
+  .baseline h2 { font-size:14px; display:flex; justify-content:space-between; align-items:baseline; gap:8px }
+  #baseline-name { font-size:11px }
+  #baseline { gap:8px }
+  .ranking { --names:138px; --number:62px }
+  .row-caption,.result { padding-inline:4px; font-size:11px }
+  .row-caption { font-size:10px }
+  .result code { font-size:10px }
+  .result small { font-size:10px }
+  #detail table { font-size:12px }
+  .row-tools { margin-top:15px }
+  #scale { display:flex; justify-content:center }
+  #scale>span:not(:nth-child(2)) { display:none }
+  .ranking p { font-size:12px }
+}
+#gap-panel { margin:24px 0; border-block:1px solid #303030; padding:20px 0 }
+#gap-panel h3 { font-size:16px; margin:0 0 15px }
+#gap-columns { display:grid; grid-template-columns:1fr 1fr; gap:6%; margin-bottom:12px }
+#gap-columns h4 { font-size:13px; margin:0 0 8px; color:#c8c8c8 }
+.gap-line { display:grid; grid-template-columns:55px 1fr 74px 50px; gap:8px; align-items:center; font:12px/2.05 -apple-system,sans-serif; font-variant-numeric:tabular-nums }
+.gap-line svg { width:100%; height:7px; background:#292929; stroke:none }
+.gap-line svg rect { fill:#ebebeb; stroke:none }
+.gap-line:first-of-type svg rect { fill:#999 }
+.gap-line span:last-child,.gap-line b { text-align:right }
+.gap-line span:last-child { color:#bbb }
+@media (max-width:800px) { #gap-columns { grid-template-columns:1fr; gap:15px } }
+@media (max-width:385px) {
+  .ranking { --names:116px; --number:57px }
+  .result code { font-size:9px }
+  #detail table,#detail .interval-row td { font-size:10.5px }
+  .settings .switch button { padding-inline:6px }
+  #baseline dt { font-size:11px }
+  #baseline dd { font-size:14px }
+}

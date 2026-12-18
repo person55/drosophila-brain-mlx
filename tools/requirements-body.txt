@@ -1,0 +1,8 @@
+# CPython 3.11, headless FlyGym v1 physics and replay. No Metal needed.
+flygym==1.2.1
+mujoco==3.2.7
+dm-control==1.0.27
+networkx==3.6.1
+numpy==2.0.2
+scipy==1.17.1
+gymnasium==1.4.0

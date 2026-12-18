@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>초파리 신경망 · FlyWire v630</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/fly.svg" type="image/svg+xml">
+  <script type="module" src="/app.js"></script>
+</head>
+<body data-view="anatomy">
+  <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.3 9a2.7 2.7 0 1 1 4 2.4c-1 .5-1.3.9-1.3 2.1m0 3.1v.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="7.1"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-fold" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H5a1 1 0 0 1-1-1v-4"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h13l-3-3m0 6 3-3M20 13v2a3 3 0 0 1-3 3H4l3 3m0-6-3 3"/></symbol>
+    <symbol id="i-rewind" viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5.6Q7 4 8.5 4.9L19 11.2q1.4.8 0 1.6L8.5 19.1Q7 20 7 18.4Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12m7-12v12" stroke-width="4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M2 12h3m14 0h3M12 2v3m0 14v3"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 7C9 3 5 5 4 8c-3 1-3 8 1 9 1 4 7 3 7-1V7c3-4 7-2 8 1 3 1 3 8-1 9-1 4-7 3-7-1M5 17q0-4 3-4m11 4q0-4-3-4M4 8l2 1m14-1-2 1"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M7 9c-3 1-5 2-5 4 0 3 4 5 10 5s10-2 10-5c0-2-2-3-5-4M12 4v10m-3 1 3 3-3 3"/></symbol>
+  </svg>
+
+  <header>
+    <div class="brand">
+      <img src="/fly.svg" width="37" height="37" alt="">
+      <h1>초파리 신경망</h1><span>FlyWire v630</span>
+    </div>
+    <nav class="switch" aria-label="탐색 모드">
+      <button data-view="anatomy" aria-pressed="true">해부학</button>
+      <button data-view="activity" aria-pressed="false">전기생리</button>
+      <button data-view="learning" aria-pressed="false">학습</button>
+    </nav>
+    <div class="tools">
+      <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; column-gap:10px; max-width:clamp(72px,100vw - 890px,176px)">
+        <a class="experiment" href="/experiment.html" style="padding-block:2px" title="별도 192 ms 시뮬레이션과 내부 가중치 비교">판별 실험 ↗</a>
+        <a class="experiment" href="/body.html" style="padding-block:2px" title="EXP-04 단맛 자극과 보행 시뮬레이션">보행 실험 ↗</a>
+      </div>
+      <button class="icon" id="search" title="뉴런 검색 (/)" aria-label="뉴런 검색" disabled><svg><use href="#i-search"/></svg></button>
+      <button class="icon" id="layers" title="표시 레이어" aria-label="표시 레이어" popovertarget="layer-list"><svg><use href="#i-layers"/></svg></button>
+      <button class="icon" id="help" title="도움말" aria-label="도움말"><svg><use href="#i-help"/></svg></button>
+    </div>
+    <div id="layer-list" popover>
+      <h2>표시 레이어</h2>
+      <button data-layer="shell" aria-pressed="true">뇌 외곽<svg><use href="#i-check"/></svg></button>
+      <button data-layer="regions" aria-pressed="true">뇌 영역<svg><use href="#i-check"/></svg></button>
+      <button data-layer="fibers" aria-pressed="true">뉴런 골격<svg><use href="#i-check"/></svg></button>
+      <button data-layer="body" aria-pressed="false">초파리 전신<svg><use href="#i-check"/></svg></button>
+      <small>전신은 다른 표본의 머리와 뇌 위치를 대략 맞춘 모습입니다.</small>
+    </div>
+  </header>
+
+  <main>
+    <section class="activity context" aria-label="단일 시행 조건과 누적 반응">
+      <div class="conditions">
+        <div class="switch" role="group" aria-label="실험 조건">
+          <button data-mode="real" aria-pressed="true">원본</button>
+          <button data-mode="shuffled" aria-pressed="false">재배선</button>
+          <button data-mode="none" aria-pressed="false">무자극</button>
+        </div>
+        <label>자극 빈도<span class="select"><select id="rate">
+          <option value="0" hidden>0 Hz</option><option value="50">50 Hz</option><option value="100" selected>100 Hz</option><option value="150">150 Hz</option><option value="200">200 Hz</option>
+        </select><svg><use href="#i-fold"/></svg></span></label>
+        <label>시행 시드<span class="select"><select id="seed"></select><svg><use href="#i-fold"/></svg></span></label>
+        <label id="shuffle-label" hidden>재배선 시드<span class="select"><select id="shuffle"></select><svg><use href="#i-fold"/></svg></span></label>
+      </div>
+      <dl class="counts">
+        <div><dt>외부 펄스</dt><dd id="pulses">—</dd></div>
+        <div><dt>총 발화</dt><dd id="spikes">—</dd></div>
+        <div><dt>입력 발화</dt><dd id="input">—</dd></div>
+        <div><dt>그 외 발화</dt><dd id="others">—</dd></div>
+        <div><dt>MN9 포함</dt><dd id="mn9">—</dd></div>
+      </dl>
+    </section>
+
+    <section id="intervention" class="activity" aria-label="출력 차단과 같은 조건의 대조 시행" hidden>
+      <button id="blocked-neuron" title="차단한 뉴런 보기"><i></i>출력 차단 <span id="blocked-id"></span></button>
+      <div id="comparison" role="status">
+        <span>1초 대조 → 차단</span>
+        <span id="paired-total"></span>
+        <span id="paired-mn9"></span>
+      </div>
+      <button id="unblock">차단 해제<svg><use href="#i-close"/></svg></button>
+    </section>
+
+    <section class="learning context" aria-label="출력층 학습 과제">
+      <div class="switch" role="group" aria-label="분류 과제">
+        <button data-task="A" aria-pressed="true">A · 높은 빈도</button>
+        <button data-task="B" aria-pressed="false">B · 중간 빈도</button>
+      </div>
+      <div id="classes"></div>
+      <div class="readout">내부 연결 고정 · <span id="feature-count">—</span>개 뉴런의 출력 계수</div>
+    </section>
+
+    <section class="stage" aria-label="초파리 뇌 3D 보기">
+      <canvas id="network" aria-label="초파리 뇌. 드래그로 회전하고 스크롤로 확대하세요. 뉴런을 누르거나 검색해 선택할 수 있습니다."></canvas>
+      <div class="anatomy atlas-tools">
+        <button id="regions" popovertarget="region-list" aria-label="뇌 영역 선택" disabled>
+          <i id="region-key" hidden></i><span id="region-name">영역</span><svg><use href="#i-fold"/></svg>
+        </button>
+        <button id="stop-picking" hidden>영역 선택 중<svg><use href="#i-close"/></svg></button>
+        <section id="region-list" popover aria-labelledby="region-title">
+          <div class="region-head">
+            <h2 id="region-title">뇌 영역</h2>
+            <button id="reset-region">초기화</button>
+          </div>
+          <div class="region-actions">
+            <button id="gng" aria-pressed="false" aria-label="GNG 바로 선택">GNG</button>
+            <button id="region-colors" aria-pressed="false">색상 구분</button>
+            <button id="region-pick" aria-pressed="false">직접 선택</button>
+          </div>
+          <div id="region-grid" role="group" aria-label="뇌 영역별 색상과 이름"></div>
+          <small><i></i>선택한 영역　 L 왼쪽 · R 오른쪽</small>
+        </section>
+      </div>
+      <div class="zoom">
+        <button class="icon" id="plus" title="확대 (+)" aria-label="확대"><svg><use href="#i-plus"/></svg></button>
+        <span id="zoom">100%</span>
+        <button class="icon" id="minus" title="축소 (-)" aria-label="축소"><svg><use href="#i-minus"/></svg></button>
+        <button class="icon" id="fit" title="시점 초기화 (0)" aria-label="시점 초기화"><svg><use href="#i-fit"/></svg></button>
+      </div>
+      <div id="message" role="status">
+        <span class="loader"></span><span id="status">뇌 지도를 불러오는 중…</span>
+        <button id="retry" hidden>다시 시도</button>
+      </div>
+      <div id="hover" hidden></div>
+      <aside id="inspector" hidden aria-label="선택한 뉴런">
+        <div class="inspect-head">
+          <h2 id="role"></h2>
+          <button class="icon" id="focus" title="이 뉴런으로 이동" aria-label="이 뉴런으로 이동"><svg><use href="#i-target"/></svg></button>
+          <button class="icon" id="clear" title="선택 해제 (Esc)" aria-label="선택 해제"><svg><use href="#i-close"/></svg></button>
+        </div>
+        <div id="node-id"></div>
+        <div id="cell"></div>
+        <div id="detail"></div>
+        <div id="adjacent"></div>
+        <div class="activity block-actions">
+          <button id="silence">출력 차단</button>
+          <span>자체 발화와 입력은 허용</span>
+        </div>
+        <div id="voltage" hidden>
+          <div class="trace-title">막전위 근사값 <span id="potential"></span></div>
+          <canvas id="trace" aria-label="선택 시점까지 최대 100 ms 동안의 막전위 근사값. 점선은 발화 역치입니다."></canvas>
+          <div class="trace-label"><span id="window"></span><span id="threshold"></span></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="anatomy">
+      <div class="species">
+        <em lang="la">Drosophila melanogaster</em>
+        <div id="scope">성체 초파리</div>
+      </div>
+      <div class="switch" role="group" aria-label="관찰 범위">
+        <button id="brain" aria-pressed="true"><svg><use href="#i-brain"/></svg>뇌</button>
+        <button id="body" aria-pressed="false"><img src="/fly.svg" width="21" height="21" alt="">전신</button>
+      </div>
+      <div class="gestures"><svg><use href="#i-rotate"/></svg><span>드래그로 회전 · <span class="wheel">스크롤로</span><span class="pinch">두 손가락으로</span> 확대</span></div>
+    </footer>
+
+    <footer class="activity">
+      <div class="legend">
+        <span><i class="sugar"></i>당 수용</span>
+        <span><i class="positive"></i>양의 출력</span>
+        <span><i class="negative"></i>음의 출력</span>
+        <button class="jump" id="find-mn9" title="MN9 바로 찾기"><i class="mn9"></i>MN9<svg><use href="#i-target"/></svg></button>
+        <span class="extra">단일 시행 · 발화 <b id="active">—</b>개 · 미발화 <b id="inactive">—</b>개</span>
+      </div>
+      <div class="player">
+        <div class="playback">
+          <button id="play" class="icon" title="재생 (Space)" aria-label="재생" disabled><svg><use href="#i-play"/></svg></button>
+          <button id="rewind" class="icon" title="처음으로" aria-label="처음으로" disabled><svg><use href="#i-rewind"/></svg></button>
+          <button id="repeat" class="icon" title="반복 재생" aria-label="반복 재생" aria-pressed="false"><svg><use href="#i-repeat"/></svg></button>
+          <label class="select speed"><select id="speed" aria-label="재생 속도">
+            <option value=".01">0.01×</option><option value=".05">0.05×</option><option value=".1" selected>0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1">1×</option>
+          </select><svg><use href="#i-fold"/></svg></label>
+        </div>
+        <div class="track">
+          <canvas id="chart" aria-label="5 ms 구간별 입력 뉴런과 그 외 뉴런의 발화 수"></canvas>
+          <input type="range" id="seek" min="0" max="10000" value="10000" step="1" aria-label="재생 시점" disabled>
+          <span id="bin" hidden></span>
+        </div>
+        <div class="clock"><b id="time">—</b> / 1,000 ms</div>
+      </div>
+    </footer>
+
+    <footer class="learning">
+      <div>
+        <h2>출력층 훈련</h2>
+        <span id="train-count"></span>
+      </div>
+      <div id="steps" class="switch" role="group" aria-label="누적 훈련 시행 수"></div>
+      <div class="weights">
+        <span><i class="glow"></i>양수 <b id="positive">—</b></span>
+        <span><i class="dim"></i>음수 <b id="negative">—</b></span>
+      </div>
+    </footer>
+  </main>
+
+  <dialog id="finder" aria-label="뉴런 검색">
+    <form method="dialog">
+      <svg><use href="#i-search"/></svg>
+      <input id="query" type="search" placeholder="뉴런 이름 또는 FlyWire ID" autocomplete="off" aria-label="뉴런 이름 또는 FlyWire ID" autofocus>
+      <button class="icon" title="닫기" aria-label="닫기"><svg><use href="#i-close"/></svg></button>
+    </form>
+    <div id="matches" role="status"></div>
+    <div id="results"></div>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog"><button class="icon" title="닫기" aria-label="닫기"><svg><use href="#i-close"/></svg></button></form>
+    <h2 id="guide-title">초파리 신경망 탐색</h2>
+    <p>이 3D 화면은 내부 가중치를 고정한 1초 실험입니다. ‘판별 실험’에서 192 ms 자극과 내부 가중치 조정 결과를 따로 볼 수 있습니다.</p>
+    <p>드래그로 시점을 돌리고 스크롤이나 두 손가락으로 확대합니다. 뉴런을 선택하면 정보를 볼 수 있습니다. 검색은 / 키, 선택 해제는 Esc 키, 시점 초기화는 0 키입니다.</p>
+    <h3>해부학</h3>
+    <p>FlyWire v630의 뉴런마다 참조점 하나를 표시합니다. 점은 세포체 위치를 뜻하지 않습니다. 일부 뉴런은 가지 골격도 볼 수 있습니다. 검색과 선택은 이 골격 표본에 한합니다.</p>
+    <p>영역 메뉴에서 뇌 영역을 고르거나 색상으로 구분할 수 있습니다. ‘직접 선택’을 켜면 화면에서 누른 영역이 금빛으로 표시됩니다. 뉴런을 다시 고르려면 ‘영역 선택 중’을 끄세요. 영역 경계는 FlyWire에 맞춘 참조 지도를 따릅니다.</p>
+    <p>전신은 별도 표본인 NeuroMechFly 모델에 뇌 위치를 대략 맞춘 모습입니다. 레이어 메뉴에서 뇌 외곽과 영역, 뉴런 골격을 켜고 끌 수 있습니다.</p>
+    <h3>전기생리</h3>
+    <p>우측 당 수용 뉴런 21개를 자극하고 LIF 모델로 1초를 계산한 단일 시행입니다. 시뮬레이션 도중 내부 가중치는 고정됩니다. 재배선은 각 뉴런의 연결 차수를 유지하며 상대를 바꿉니다. 자극 빈도와 시행 시드를 유지하면 같은 입력으로 비교할 수 있습니다. 무자극은 원본에서 자극 대상을 모두 뺍니다.</p>
+    <p>Space 키로 재생하거나 시간 막대를 움직이면 해당 시점 직전까지 집계됩니다. 총 발화 수는 입력 뉴런 발화와 MN9을 포함한 그 외 발화의 합입니다. 외부 펄스는 따로 셉니다. 막대는 5 ms마다 입력 뉴런(노랑)과 그 외 뉴런(흰색)의 발화를 쌓아 보여줍니다.</p>
+    <p>최근 30 ms 동안의 발화가 밝게 남습니다. 각 뉴런의 전체 출력 연결이 양수면 빨강, 음수면 파랑, 혼합이거나 정보가 없으면 흰색입니다. 당 수용 뉴런은 노랑, MN9은 초록이 우선합니다. 파란 뉴런도 발화했습니다. 부호만으로 특정 뉴런의 억제 효과를 단정할 수 없습니다.</p>
+    <p>뉴런을 선택해 ‘출력 차단’을 누르면 이 뉴런에서 나가는 연결만 막고 다시 계산합니다. 점선 고리는 차단 대상을 뜻합니다. 입력과 자체 발화는 허용되며 회로의 반응에 따라 발화 횟수가 달라질 수 있습니다.</p>
+    <p>비교에는 연결망, 자극과 시드가 같은 대조 시행을 씁니다. 괄호 안은 1초 동안 차단 시행에서 대조 시행을 뺀 발화 횟수입니다. 이 차이만으로 실제 생체의 억제 작용을 판단할 수 없습니다.</p>
+    <p>발화한 뉴런과 당 수용 뉴런, MN9 사이의 연결로 막전위를 근사합니다. 신호 도착은 발화 1.8 ms 뒤로 두고 기록된 발화 때 전위를 초기화합니다. 실제 시냅스의 접촉 위치나 가지 안에서의 전도는 표시하지 않습니다.</p>
+    <details><summary>단일 시행 데이터</summary><div id="provenance"></div></details>
+    <h3>학습</h3>
+    <p>별도로 저장한 원본 시행에서 직접 자극한 뉴런을 제외하고 411개 뉴런의 1초 발화 수를 읽습니다. A는 높은 빈도, B는 중간 빈도를 양수로 분류합니다. 양의 출력 계수는 밝게, 음의 계수는 어둡게, 0은 중립으로 표시합니다.</p>
+    <p>네 빈도별로 시드 0부터 4개씩 늘려 총 16~80회 기록으로 릿지 회귀를 다시 맞춥니다. 특성과 표준화 기준은 전체 훈련 80회에서 정해 고정합니다. 단계별 밝기는 출력 계수의 부호와 크기를 나타냅니다. 밝아졌다고 분류 정확도가 향상됐다고 해석할 수 없습니다. 뇌 내부의 연결은 계속 같습니다.</p>
+  </dialog>
+</body>
+</html>

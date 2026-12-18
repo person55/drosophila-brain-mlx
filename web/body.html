@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>단맛과 보행 · 초파리 신경망</title>
+  <link rel="icon" href="/fly.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/body.css">
+  <script type="module" src="/body.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4q0-1.1 1.4-.4l13 7.6q1.3.8 0 1.6l-13 7.6Q6 21 6 20Z"/></symbol>
+    <symbol id="begin" viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></symbol>
+    <symbol id="loop" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h13l-3-3m0 6 3-3M20 13v2a3 3 0 0 1-3 3H4l3 3m0-6-3 3"/></symbol>
+    <symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M2 12h3m14 0h3M12 2v3m0 14v3"/></symbol>
+    <symbol id="frame" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 11v5m0-9v.3" stroke-width="2.1"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <header>
+    <div class="heading">
+      <a href="/" title="초파리 신경망으로 돌아가기"><img src="/fly.svg" width="36" height="36" alt="초파리 신경망 홈"></a>
+      <h1>단맛과 보행</h1><span>EXP-04</span>
+    </div>
+    <div class="switch" id="conditions" role="group" aria-label="같은 시점의 시행 선택">
+      <button data-run="closed" aria-pressed="true">단맛 되먹임</button>
+      <button data-run="cut" aria-pressed="false" title="MN9에서 보행 제어기로 가는 신호만 차단">MN9 전달 차단</button>
+      <button data-run="blank" aria-pressed="false">무자극</button>
+    </div>
+    <div class="links">
+      <a href="/">뇌 탐색</a>
+      <button id="about"><svg aria-hidden="true"><use href="#info"/></svg>실험 정보</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="arena" aria-label="초파리 보행 시뮬레이션">
+      <canvas id="scene" tabindex="0" aria-label="3차원 보행 기록. 드래그 또는 방향키로 회전, 휠 또는 더하기와 빼기 키로 확대와 축소, 0 키로 시점 초기화"></canvas>
+      <div class="hud">
+        <div class="readout">
+          <span id="record">시뮬레이션 기록</span>
+          <strong><i id="gate"></i>단맛 입력 <span id="taste">—</span></strong>
+        </div>
+        <div id="views" class="switch" role="group" aria-label="카메라 시점">
+          <button data-view="follow" aria-pressed="true"><svg aria-hidden="true"><use href="#focus"/></svg>추적</button>
+          <button data-view="overview" aria-pressed="false"><svg aria-hidden="true"><use href="#frame"/></svg>전체 경로</button>
+        </div>
+        <div class="zoom">
+          <button id="in" title="확대 (+)" aria-label="확대"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+          <button id="out" title="축소 (-)" aria-label="축소"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+          <button id="reset" title="시점 초기화 (0)" aria-label="시점 초기화"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button>
+        </div>
+        <div class="key">
+          <canvas id="map" aria-label="위에서 본 이동 경로와 당 영역"></canvas>
+          <div><span><i class="sugar"></i>당 영역</span><span><i class="contact"></i>앞다리 접지</span><span><i class="trail"></i>이동 경로</span></div>
+        </div>
+        <div class="hint">드래그로 회전 · <span>휠로</span> 확대</div>
+      </div>
+      <div id="notice" role="status"><span id="status">몸체와 신경 기록을 불러오는 중…</span><button id="retry" hidden>다시 시도</button></div>
+    </section>
+
+    <section class="player" aria-label="보행과 신경 반응 재생">
+      <div class="controls">
+        <button id="play" aria-label="재생" title="재생 (Space)"><svg><use id="play-icon" href="#start"/></svg></button>
+        <button id="rewind" aria-label="처음으로" title="처음으로"><svg><use href="#begin"/></svg></button>
+        <button id="repeat" aria-label="반복 재생" title="반복 재생" aria-pressed="true"><svg><use href="#loop"/></svg></button>
+        <label class="speed">
+          <select id="speed" aria-label="재생 속도">
+            <option value=".05">0.05×</option>
+            <option value=".15" selected>0.15×</option>
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option value="1">1×</option>
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </label>
+        <div class="clock"><b id="time">—</b> / <span id="duration">—</span> ms</div>
+        <p class="caption"><span id="interval"></span>가정한 단맛 입력과 MN9 보행 제어 규칙 · 학습 꺼짐</p>
+      </div>
+
+      <div class="signals">
+        <dl>
+          <div><dt>앞다리 접지</dt><dd id="feet"><span id="lf">좌</span><span id="rf">우</span></dd></div>
+          <div><dt>외부 펄스</dt><dd id="pulses">—</dd></div>
+          <div><dt>총 발화</dt><dd id="spikes">—</dd></div>
+          <div><dt>MN9 발화</dt><dd id="mn9">—</dd></div>
+          <div><dt>보행 구동값</dt><dd id="drive">—</dd></div>
+        </dl>
+        <div id="track">
+          <canvas id="chart" aria-label="앞다리 좌우 접지, 외부 펄스, 총 발화, MN9 발화와 보행 구동값의 시간 변화"></canvas>
+          <div id="cursor"></div>
+          <input type="range" id="seek" min="0" value="0" aria-label="재생 시점 (ms)">
+          <div id="ticks"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="details" aria-labelledby="detail-title">
+    <form method="dialog"><button aria-label="닫기"><svg><use href="#close"/></svg></button></form>
+    <small>EXP-04 &nbsp; / &nbsp; FlyWire v630 × NeuroMechFly</small>
+    <h2 id="detail-title">단맛과 보행</h2>
+    <p>가중치를 고정한 전신 시뮬레이션 기록입니다. 앞다리 끝의 접촉을 주둥이의 단맛 감각 뉴런 21개에 전달하고 MN9 발화로 걸음을 늦추도록 실험자가 정했습니다. 실제 섭식이나 자발적인 행동 선택을 입증하지 않습니다.</p>
+    <div id="comparison" hidden>
+      <h3 id="summary-title"></h3>
+      <table>
+        <thead><tr><th>조건</th><th>단맛 입력</th><th>MN9 발화</th><th>순변위</th></tr></thead>
+        <tbody id="summary"></tbody>
+      </table>
+      <p>순변위는 처음과 마지막 흉부 위치 사이의 수평 거리입니다. 한 시드의 시행만으로 조건별 효과를 판단할 수 없습니다.</p>
+    </div>
+    <h3>되먹임 규칙</h3>
+    <p id="rule"></p>
+    <p>전달 차단 조건은 MN9 발화를 기록하되 보행 제어기로 보내지 않습니다. 무자극 조건은 외부 펄스도 끕니다. 두 조건 모두 보행 구동값을 1로 고정합니다.</p>
+    <h3>기록 읽기</h3>
+    <p id="how"></p>
+    <p>총 발화에는 입력 뉴런과 MN9을 포함한 나머지 뉴런의 발화가 모두 들어갑니다. 외부 펄스는 별도로 셉니다. 각 행의 세로 눈금은 세 조건에 공통이며, 앞다리 접지는 위가 왼쪽, 아래가 오른쪽입니다.</p>
+    <p>시간축을 누르면 해당 시점에 멈춥니다. 조건을 바꿔 같은 시점을 비교하세요. 스페이스 바로 재생하거나 멈추고, 좌우 방향키로 한 구간씩 이동합니다.</p>
+  </dialog>
+</body>
+</html>

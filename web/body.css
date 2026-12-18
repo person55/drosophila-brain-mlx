@@ -1,0 +1,198 @@
+:root {
+  color-scheme: dark;
+  --pad: clamp(24px, 3.2vw, 70px);
+  --muted: #b1b3b6;
+  --edge: #323335;
+  --gold: #ffd675;
+  --mint: #76efcb;
+  --lane: clamp(21px, 2.9dvh, 36px);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.018em;
+  color: white;
+  background: #000;
+  word-break: keep-all;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, dl, dd, p { margin: 0 }
+[hidden] { display: none !important }
+body, main { display: flex; flex-direction: column }
+body { min-height: 100vh; min-height: 100dvh }
+main { flex: 1 }
+a { color: inherit; text-decoration: none }
+button, select, input {
+  cursor: pointer; touch-action: manipulation; font: inherit; letter-spacing: inherit;
+  color: inherit; background: none; padding: 0; border: none; margin: 0;
+}
+button, .switch, .heading, .links, .controls, .key div, .key span, .readout strong, .speed {
+  display: flex; align-items: center;
+}
+button {
+  justify-content: center; gap: 7px; border-radius: 99px; font-weight: 560; white-space: nowrap;
+  width: 40px; height: 40px; transition: color .15s, background .15s, border-color .15s;
+}
+button:enabled:hover, select:hover { background: #292a2b }
+:focus-visible { outline: 2px solid white; outline-offset: 3px }
+svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.65; fill: none; stroke-linecap: round; stroke-linejoin: round }
+header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: clamp(14px, 2.5dvh, 32px) var(--pad) 10px }
+.heading { gap: 10px; white-space: nowrap }
+.heading img { display: block }
+h1 { font-size: clamp(18px, 1.45vw, 24px); font-weight: 650; letter-spacing: -.045em }
+.heading span { border-left: 1px solid #484848; padding-left: 14px; margin-left: 5px; color: var(--muted); font-size: 12px; line-height: 1.2; letter-spacing: .06em }
+.links { justify-self: end; gap: 22px; font-size: 13px }
+.links a { color: #ccc }
+.links a:hover { color: white; text-decoration: underline; text-underline-offset: 4px }
+#about { width: auto; height: 36px; padding: 0 14px 0 11px; border: 1px solid var(--edge) }
+#about svg { width: 17px }
+.switch { background: #0c0c0cdd; border: 1px solid var(--edge); border-radius: 99px; padding: 3px; gap: 2px }
+.switch button { color: #ccc; width: auto; height: 36px; padding: 0 20px }
+button[aria-pressed="true"], #play, #retry { color: black; background: white; font-weight: 660 }
+button[aria-pressed="true"]:hover, #play:hover, #retry:hover { background: #ddd }
+
+/* Give the 3D viewport all remaining room and keep orbit gestures off the controls. */
+.arena { flex: 1; min-height: 345px; position: relative; isolation: isolate }
+canvas { display: block }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none }
+#scene:active { cursor: grabbing }
+#scene:focus-visible { outline-offset: -2px; outline-color: #666 }
+.hud {
+  position: absolute; inset: clamp(8px, 1.6dvh, 22px) var(--pad) clamp(14px, 2.8dvh, 32px);
+  display: grid; grid-template: auto 1fr auto / 1fr auto;
+  align-items: start; pointer-events: none; text-shadow: 0 1px 5px #000;
+}
+.hud button, #views { pointer-events: auto }
+#views { justify-self: end; font-size: 13px }
+#views button { padding: 0 13px; height: 31px }
+#views svg { width: 16px; height: 16px }
+.readout { display: grid; gap: 6px; justify-items: start }
+.readout strong { gap: 8px; font-size: 15px; font-weight: 580 }
+.readout strong span { font-weight: 450 }
+#record { font-size: 12px; color: var(--muted) }
+i { display: inline-block; width: 9px; height: 9px; border-radius: 50% }
+#gate { border: 1px solid #8e8e8e; background: #333 }
+#gate.on, i.sugar { background: var(--gold); border-color: var(--gold) }
+#gate.on { box-shadow: 0 0 12px #ffd675aa }
+.zoom { grid-column: 2; align-self: center; justify-self: end; display: grid; gap: 6px }
+.zoom button { background: #090909b8; border: 1px solid #373739 }
+#reset { margin-top: 6px }
+.key, .hint { align-self: end; font-size: 12px; color: #dbdcde }
+.key div { gap: 16px }
+.key span { gap: 6px }
+i.contact { border: 2px solid white }
+i.trail { background: white; height: 2px; width: 12px; border-radius: 1px }
+#map { width: clamp(152px, 14vw, 245px); height: clamp(62px, 8.5dvh, 96px); margin-bottom: 8px }
+.hint { justify-self: end; color: var(--muted) }
+#notice { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; color: #ccc; text-align: center }
+#retry { width: auto; padding: 0 16px; height: 36px }
+body:not(.ready) .hud, body:not(.ready) .player { visibility: hidden }
+
+/* The five signals and the scrubber use exactly the same time axis. */
+.player { margin: 0 var(--pad); border-top: 1px solid #2b2b2d; padding: clamp(10px, 1.7dvh, 24px) 0 clamp(13px, 2.4dvh, 36px) }
+.controls { gap: 5px }
+#play { margin-right: 5px; width: 44px; height: 44px }
+#repeat[aria-pressed=true] { background: #303030; color: white }
+#repeat[aria-pressed=false] { color: #9a9a9a }
+.speed { position: relative; margin-left: 5px }
+.speed select { appearance: none; padding: 6px 25px 6px 10px; min-width: 75px; border-radius: 9px; font-weight: 550 }
+.speed svg { pointer-events: none; width: 15px; position: absolute; right: 7px }
+.clock { margin-left: 10px; font-size: 13px; white-space: nowrap; color: var(--muted) }
+.clock b { display: inline-block; min-width: 52px; text-align: right; color: white; font-size: 18px; margin-right: 2px; font-weight: 600 }
+.caption { margin-left: auto; color: var(--muted); font-size: 12px }
+.caption span { color: #e4e4e4; margin-right: 18px }
+.signals { display: grid; grid-template-columns: auto 1fr; gap: 22px; margin-top: clamp(11px, 1.65dvh, 26px); padding-bottom: 21px }
+dl { font-size: 13px; width: 139px }
+dl > div { display: flex; height: var(--lane); align-items: center; justify-content: space-between }
+dt { color: #dadddf }
+dd { font-weight: 580 }
+#feet { display: flex; gap: 4px; font-size: 11px; font-weight: 550 }
+#feet span { border-radius: 4px; background: #282828; color: #aaa; min-width: 21px; text-align: center; line-height: 17px }
+#feet .on { color: black; background: white }
+#pulses { color: var(--gold) }
+#mn9 { color: var(--mint) }
+#track { position: relative; margin-right: 5px; height: calc(5 * var(--lane)) }
+#chart { position: absolute; inset: 0; width: 100%; height: 100% }
+#seek { position: absolute; inset: -8px -7px; width: calc(100% + 14px); height: calc(100% + 16px); cursor: ew-resize; opacity: 0; appearance: none; touch-action: none }
+#seek::-webkit-slider-thumb { appearance: none; width: 14px; height: 100% }
+#seek::-moz-range-thumb { border: 0; width: 14px; height: 100% }
+#track:has(:focus-visible) { outline: 1px solid #9c9fa4; outline-offset: 4px }
+#cursor { position: absolute; inset-block: -2px; width: 1px; background: #fff; box-shadow: 0 0 4px #000 }
+#cursor::before { content: ""; position: absolute; top: -4px; left: -4px; background: white; width: 9px; height: 9px; border-radius: 50% }
+#ticks { position: absolute; top: calc(100% + 6px); width: 100%; color: var(--muted); font-size: 11px; pointer-events: none }
+#ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+#ticks span:first-child { transform: none }
+#ticks span:last-child { transform: translateX(-100%) }
+
+dialog { width: min(540px, 94vw); border: 1px solid #393939; border-radius: 20px; background: #101010; color: white; padding: clamp(20px, 4vw, 32px); overscroll-behavior: contain }
+dialog::backdrop { background: #000b }
+dialog form { position: absolute; top: 12px; right: 12px }
+dialog small { color: var(--muted); letter-spacing: .02em }
+h2 { font-size: 23px; margin: 6px 0 10px }
+h3 { font-size: 15px; margin: 22px 0 8px }
+dialog p { font-size: 13px; color: #ccc; margin-top: 7px; line-height: 1.7 }
+table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: right }
+th, td { padding: 6px 0; border-bottom: 1px solid #333 }
+th { font-size: 12px; color: var(--muted); font-weight: 500 }
+tr > :first-child { text-align: left }
+@media (pointer: coarse) {
+  .hint span { font-size: 0 }
+  .hint span::after { content: "두 손가락으로"; font-size: 12px }
+}
+@media (max-width: 920px) {
+  .heading span, .links a { display: none }
+  .switch button { padding-inline: 14px }
+  .caption span { display: none }
+}
+@media (max-width: 730px) {
+  :root { --pad: 17px; --lane: clamp(21px, 2.95dvh, 26px) }
+  header { grid-template-columns: 1fr auto; row-gap: 13px; padding: 12px var(--pad) 6px }
+  .heading { gap: 7px }
+  .heading img { width: 30px; height: 30px }
+  .heading span { display: inline; font-size: 11px; margin-left: 2px; padding-left: 10px }
+  #about { font-size: 12px; height: 33px; gap: 5px }
+  #conditions { grid-row: 2; grid-column: 1 / -1; justify-self: center; width: min(100%, 400px) }
+  #conditions button { flex: 1 0 auto; padding-inline: 9px; font-size: 13px; height: 34px }
+  .arena { min-height: 307px }
+  .hud { inset-block: 9px 15px }
+  #views { font-size: 12px; grid-column: 2 }
+  #views button { padding: 0 10px; gap: 4px; height: 29px }
+  .readout { gap: 3px }
+  #record, .key { font-size: 11px }
+  .readout strong { font-size: 13px; gap: 6px }
+  .hint { display: none }
+  .key { grid-column: 1 / -1 }
+  .key div { gap: 11px }
+  #map { width: 126px; height: 51px; margin-bottom: 5px }
+  .zoom { display: flex; position: absolute; bottom: -6px; right: -5px; gap: 2px }
+  .zoom button { height: 34px; width: 34px; border-color: transparent }
+  #reset { margin: 0 }
+  .controls { gap: 2px; flex-wrap: wrap }
+  .controls button { width: 33px; height: 33px }
+  #play { width: 37px; height: 37px; margin-right: 2px }
+  .speed { margin-left: 2px }
+  .speed select { padding-left: 5px; min-width: 60px; font-size: 12px }
+  .clock { margin-left: auto; font-size: 11px }
+  .clock b { font-size: 15px; min-width: 36px }
+  .caption { margin: 9px 0 0; flex: 1 0 100%; font-size: 11px; text-align: center }
+  .signals { gap: 11px }
+  dl { font-size: 12px; width: 112px }
+  #feet span { min-width: 18px }
+  #ticks { font-size: 10px }
+}
+@media (max-width: 380px) {
+  :root { --pad: 12px }
+  #views svg { display: none }
+  .heading span { display: none }
+  #conditions button { padding-inline: 6px; font-size: 12px }
+  .key span { gap: 4px }
+  .key div { gap: 7px }
+  .zoom { gap: 0 }
+  .zoom button { width: 30px }
+  #ticks span:nth-child(even) { display: none }
+  table { font-size: 12px }
+}
+@media (max-height: 700px) and (min-width: 731px) {
+  header { padding-block: 8px 4px }
+  .arena { min-height: 285px }
+  .hud { inset-block: 6px 12px }
+  #map { height: 50px; width: 132px }
+}

@@ -1,0 +1,123 @@
+:root { --accent:#85e2d7; --dim:#132325; --light:#98eee0 }
+.intro { padding:19px 0 28px; align-items:center }
+h1 { margin-bottom:0 }
+nav,.options,.scale,#trace-key,#totals { display:flex; align-items:center; gap:16px; flex-wrap:wrap }
+nav a { font-size:13px; color:#ddd; border-bottom:1px solid #555; padding:5px 0 }
+nav a:hover { border-color:white }
+.heading { flex-wrap:wrap; margin-bottom:10px }
+.eyebrow+.heading { margin-top:5px }
+.columns { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:var(--gap); margin-top:20px }
+aside { align-self:center }
+#grid { display:grid; grid-template-columns:58px repeat(5,minmax(0,1fr)); gap:5px; text-align:center; align-items:center }
+#grid>span { color:#bbb; font-size:13px; padding:3px 0 }
+#grid>span:first-child { font-size:11px; color:#aaa }
+#grid button { position:relative; font-size:15px; font-weight:580; height:clamp(48px,4.4vw,60px); border-radius:5px; background:color-mix(in srgb,var(--light) var(--level),var(--dim)); color:#fff }
+#grid button.bright { color:#071618 }
+#grid button:hover { box-shadow:inset 0 0 0 2px #fff9 }
+#grid button[aria-pressed=true] { box-shadow:inset 0 0 0 2px white,inset 0 0 0 4px black }
+#grid button small { position:absolute; top:5px; right:8px; font-size:11px }
+.scale { font-size:12px; color:#bbb; gap:10px; margin:12px 0 0 63px }
+.scale i { width:23%; height:6px; background:linear-gradient(to right,var(--dim),var(--light)) }
+.scale button { color:#eee; padding:4px; font-weight:500 }
+.scale button:hover { text-decoration:underline; text-underline-offset:4px }
+#candidate { margin-left:auto }
+#weights-title { font-size:18px }
+#which,#trace-key,.caption,small,#bin-value { color:var(--muted); font-size:12px; font-weight:430 }
+.score-line,.condition { display:grid; align-items:center; font-size:13px; gap:12px }
+.score-line { grid-template-columns:70px 1fr 55px 48px; height:39px }
+.score-line small,.condition small,b { text-align:right }
+b { font-weight:570 }
+.track { height:7px; background:#242424 }
+.track i { display:block; background:var(--color,var(--accent)); height:100% }
+h3+table,h2+p { margin-top:10px }
+table { margin-top:16px }
+thead { position:static }
+th,td { padding:10px 9px }
+table small { display:block; font-size:11px; color:#aaa }
+tr.selected { background:#85e2d70d; color:var(--accent) }
+#validation-rows td:last-child { font-weight:650 }
+#contrasts td:nth-child(2),#sense-tests td:nth-child(3) { font-weight:620 }
+h3 small { margin-left:6px }
+.tools { margin-top:22px }
+#group-note { color:#ccc; font-size:13px }
+.condition { grid-template-columns:minmax(158px,1fr) 63px minmax(30px,1.25fr) 45px; width:100%; text-align:left; min-height:43px; padding:6px 10px; border-bottom:1px solid #222 }
+.caption { min-height:31px; font-size:12px }
+.caption span:nth-child(2) { text-align:right }
+.caption span:last-child { grid-column:3/-1; text-align:right }
+.condition[aria-pressed=true] { background:#161616; color:var(--accent); box-shadow:inset 2px 0 var(--accent) }
+.condition[aria-pressed=false] .track i { background:#aaa }
+button.condition:hover { background:#111 }
+#trace-key { gap:6px 16px; margin:8px 0 16px; color:#ddd }
+#trace-key span::before { content:""; display:inline-block; width:9px; height:9px; background:var(--accent); margin-right:6px }
+#trace-key span+span::before,.bins i+i { background:#888 }
+#trace { display:grid; grid-template-columns:32px minmax(0,1fr); margin-right:12px; color:#aaa; font-size:11px }
+.vertical { display:flex; flex-direction:column; justify-content:space-between; text-align:right; padding-right:8px; margin:-6px 0 }
+.bins { display:grid; position:relative; grid-template-columns:repeat(20,1fr); height:146px; border-block:1px solid #343434; background:linear-gradient(transparent 49.5%,#242424 50%,transparent 50.5%) }
+.bins::before { content:""; position:absolute; inset:0 0 0 80%; background:#ffffff0a; border-left:1px dashed #888; pointer-events:none }
+.bins button { position:relative; display:flex; align-items:end; justify-content:center; gap:1px }
+.bins button.active { background:#ffffff16 }
+.bins i { width:36%; background:var(--accent) }
+.ticks { grid-column:2; height:23px; position:relative; margin-top:4px }
+.ticks span { position:absolute; transform:translateX(-50%) }
+#bin-value { min-height:38px; margin-top:3px }
+#sense table { margin-top:4px }
+#sense th:first-child { white-space:normal }
+#totals { margin-top:18px; padding:12px 0; border-block:1px solid var(--line); justify-content:space-between }
+#totals dd { font-size:16px }
+footer span { margin-right:auto }
+@media (max-width:1020px) {
+  .columns { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .condition { gap:7px; padding-inline:6px; font-size:12px; grid-template-columns:147px 52px 1fr 40px }
+  th,td { padding:9px 5px }
+  .scale { margin-left:0 }
+  .score-line { gap:7px }
+}
+@media (max-width:850px) {
+  .columns { grid-template-columns:1fr }
+  #grid button { height:54px }
+  aside { width:100% }
+  .options,.heading { gap:10px }
+  .switch button { padding-inline:11px }
+  #bin-value { min-height:25px }
+  .tools label,.options label { display:flex; gap:6px; font-size:12px }
+}
+@media (max-width:600px) {
+  .intro { gap:10px }
+  .heading { gap:12px }
+  .switch { width:100% }
+  .switch button { flex:1; padding:6px; font-size:12px }
+  #group { display:grid; grid-template-columns:repeat(6,1fr); border-radius:16px; gap:4px }
+  #group button { grid-column:span 2 }
+  #group button:nth-child(3),#group button:nth-child(4) { grid-column:span 3; grid-row:2 }
+  #grid { grid-template-columns:43px repeat(5,minmax(0,1fr)); gap:3px }
+  #grid>span { font-size:12px }
+  #grid>span:first-child { font-size:10px; white-space:nowrap }
+  #grid button { font-size:13px; height:49px }
+  #grid button small { top:3px; right:6px; font-size:9px }
+  .scale { gap:6px; font-size:11px }
+  .scale i { width:16% }
+  .options { gap:8px; justify-content:space-between; width:100% }
+  .options label { flex-direction:column; align-items:flex-start }
+  select { max-width:none; padding:8px }
+  .condition { grid-template-columns:minmax(0,1.2fr) 49px minmax(30px,1fr) 40px; gap:6px; min-height:46px }
+  .condition small,.caption { font-size:11px }
+  table,thead { font-size:11.5px }
+  table small { font-size:10px }
+  th,td { padding:10px 3px }
+  #sense-tests { white-space:normal }
+  #sense-tests th { font-size:11px }
+  #sense-tests td:nth-child(4) { width:24% }
+  #sense-tests td:last-child { white-space:nowrap }
+  #bin-value { min-height:38px }
+  #totals { gap:10px }
+  #totals dt { font-size:11px }
+  footer { flex-wrap:wrap; gap:10px }
+}
+@media (max-width:380px) {
+  .switch button { font-size:11px; padding-inline:3px }
+  table,thead { font-size:10.5px }
+  #grid button { font-size:12px }
+  .condition { font-size:11px }
+  .back { font-size:11px }
+  .scale { gap:4px }
+}

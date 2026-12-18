@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>판별 성능과 감각 반응 · 초파리 신경망</title>
+  <link rel="icon" href="/fly.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/experiment.css">
+  <link rel="stylesheet" href="/balance.css">
+  <script defer src="/balance.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/fly.svg" width="37" height="37" alt="">초파리 신경망<span>FlyWire v630</span></a>
+    <a class="back" href="/restoration.html">← 연결 복원 실험</a>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">EXP-03 &nbsp; / &nbsp; 시뮬레이션</div>
+        <h1>판별 성능과 감각 반응</h1>
+      </div>
+      <nav aria-label="실험 바로가기">
+        <a href="#balance">A &nbsp;판별 성능</a>
+        <a href="#sense">B &nbsp;감각 반응 ↓</a>
+      </nav>
+    </div>
+    <div id="notice" role="status">
+      <p id="status">두 실험의 결과를 불러오는 중…</p>
+      <button id="retry" hidden>다시 시도</button>
+    </div>
+    <div id="report" hidden>
+      <section id="balance" aria-labelledby="balance-title">
+        <div class="eyebrow">EXP-03A &nbsp; / &nbsp; 후보 선택 · 과제별 128쌍</div>
+        <div class="heading">
+          <h2 id="balance-title">두 연결의 가중치와 세 과제의 정답률</h2>
+          <div class="switch" id="metric" role="group" aria-label="격자에 표시할 정답률"></div>
+        </div>
+        <p>EXP-02 최종 회로에서 나머지 104개 변화와 판별기를 고정했습니다. 세 과제 중 가장 낮은 정답률이 최대인 조합을 후보로 골랐습니다.</p>
+        <p class="note" id="baseline-note"></p>
+        <div class="columns">
+          <div>
+            <div id="grid" role="group" aria-label="가중치별 정답률. 행은 e8, 열은 e12입니다."></div>
+            <div class="scale">
+              <span id="low"></span><i></i><span id="high"></span>
+              <span>단위 %</span>
+              <button id="candidate">★ 후보</button>
+              <button id="final">◆ 최종</button>
+            </div>
+          </div>
+          <aside aria-label="선택한 가중치 조합" aria-live="polite">
+            <div class="heading">
+              <h3 id="weights-title"></h3>
+              <span id="which"></span>
+            </div>
+            <div class="current">
+              <p id="score-label"></p>
+              <strong id="score"></strong><span id="difference"></span>
+            </div>
+            <div id="scores"></div>
+            <p class="note">격자에서 칸을 누르면 과제별 정답 수와 정답률을 볼 수 있습니다. 별표로 표시한 후보는 바뀌지 않습니다.</p>
+          </aside>
+        </div>
+        <details>
+          <summary>두 연결과 후보 선택 규칙</summary>
+          <p>CB0480에서 출발하는 e8과 CB0366에서 출발하는 e12가 같은 중추 뉴런으로 들어갑니다. 선택 시드 6400~6527마다 두 자극을 한 쌍으로 검사했습니다. 최저 정답률이 같으면 세 과제 정답률의 합이 큰 조합을, 그다음에는 최종 회로와 격자 거리가 가까운 조합을 우선했습니다. 그래도 같으면 위쪽 행, 왼쪽 열 순으로 골랐습니다.</p>
+        </details>
+      </section>
+      <section id="validation" aria-labelledby="validation-title">
+        <div class="heading">
+          <h2 id="validation-title">선택에 쓰지 않은 시드에서의 검증</h2>
+          <div class="options">
+            <label>표본 <select id="sample-choice">
+              <option value="test">독립 검증 · 256쌍</option>
+              <option value="transfer">입력 재분할 · 128쌍</option>
+            </select></label>
+            <label>판별기 <select id="reader">
+              <option value="fixed">고정</option>
+              <option value="cal">기준 조정</option>
+              <option value="refit">계수 재학습</option>
+            </select></label>
+          </div>
+        </div>
+        <p id="validation-note" aria-live="polite"></p>
+        <div class="columns">
+          <div>
+            <h3>회로별 정답률</h3>
+            <table aria-label="과제별 정답률과 정답 수">
+              <thead><tr><th>회로</th><th>순서</th><th>간격</th><th>방해 속 순서</th><th>최저</th></tr></thead>
+              <tbody id="validation-rows"></tbody>
+            </table>
+            <p class="note">원본은 106개 변화를 모두 되돌린 회로입니다. 최종과 후보의 작은 숫자는 e8, e12 가중치 순입니다.</p>
+          </div>
+          <div>
+            <h3>후보 − 최종 <small>정답률 차이 · %p</small></h3>
+            <table aria-label="과제별 후보와 최종 회로의 정답률 차이">
+              <thead><tr><th>과제</th><th>차이</th><th class="inference">95% 구간</th><th class="inference">보정 p</th></tr></thead>
+              <tbody id="contrasts"></tbody>
+            </table>
+            <p id="contrast-note" class="note"></p>
+          </div>
+        </div>
+      </section>
+      <section id="sense" aria-labelledby="sense-title">
+        <div class="eyebrow">EXP-03B &nbsp; / &nbsp; 학습 OFF · 조건별 64회</div>
+        <div class="heading">
+          <h2 id="sense-title">감각 자극에 따른 뉴런의 발화</h2>
+          <a class="back" href="#balance">판별 성능 ↑</a>
+        </div>
+        <p>매 시행마다 원본 회로에서 시작해 500 ms 동안 관측했습니다. 처음 400 ms에만 외부 자극을 주고, 같은 시드의 조건끼리 비교했습니다.</p>
+        <div class="heading tools">
+          <div class="switch" id="group" role="group" aria-label="감각 자극 실험 조건"></div>
+          <label>관측 뉴런 <select id="node">
+            <option>MN9</option>
+            <option value="E8">CB0480</option>
+            <option value="E12">CB0366</option>
+            <option value="T">공통 중추</option>
+            <option value="D">DNge062</option>
+            <option>aBN1</option>
+          </select></label>
+        </div>
+        <p id="group-note"></p>
+        <div class="columns">
+          <div>
+            <div class="condition caption"><span id="row-title"></span><span>외부 펄스</span><span>평균 발화 수 / 500 ms</span></div>
+            <div id="conditions" role="group" aria-label="시간별 발화를 볼 조건"></div>
+          </div>
+          <aside aria-live="polite" aria-label="선택 조건과 기준 조건의 시간별 비교">
+            <h3 id="trace-title"></h3>
+            <div id="trace-key"></div>
+            <div id="trace"></div>
+            <div id="bin-value"></div>
+            <table aria-label="선택 및 기준 조건의 뉴런 발화">
+              <thead><tr><th>조건</th><th>평균 발화</th><th>발화 시행</th><th>첫 발화</th></tr></thead>
+              <tbody id="node-summary"></tbody>
+            </table>
+            <p class="note">가로축은 관측 시간(ms)입니다. 점선에서 자극이 끝납니다. 첫 발화는 발화가 있었던 시행에서 관측 시작부터 첫 발화까지 걸린 시간의 중앙값입니다.</p>
+          </aside>
+        </div>
+        <dl id="totals" aria-live="polite"></dl>
+        <details>
+          <summary>자극 집단과 개입 방법</summary>
+          <p>기본 조건에서 단맛 21개, 쓴맛 21개, 물 18개 뉴런에 각각 40회씩 펄스를 줬습니다. 무자극에서는 대상이 없습니다. 외부 펄스 수와 입력 뉴런 자체의 발화 수는 구분합니다. 그래프는 자극 대상 밖의 관측 뉴런 하나가 낸 평균 발화 수입니다.</p>
+          <p>개입 실험은 CB0366, 공통 중추, DNge062의 출력을 각각 모두 차단하거나 DNge062로 가는 두 연결을 하나씩 또는 함께 끊었습니다. 대조 조건에서는 공통 중추의 다른 출력 연결 하나를 끊었습니다. 복원 조건에서는 두 연결을 끊은 뒤 가중치를 원래대로 되돌렸습니다.</p>
+        </details>
+      </section>
+      <section aria-labelledby="mn9-title">
+        <h2 id="mn9-title">동시 자극과 단독 자극의 차이</h2>
+        <p>동시 자극 시 MN9의 500 ms 평균 발화 수에서 기준값을 뺐습니다. 마지막 두 행은 각 자극을 따로 줬을 때의 발화 수를 더해 기준으로 삼았습니다.</p>
+        <table id="sense-tests" aria-label="MN9 동시 자극의 발화 수 차이">
+          <thead><tr><th>동시 자극</th><th>기준</th><th>발화 수 차이</th><th>95% 구간</th><th>보정 p</th></tr></thead>
+          <tbody id="sense-rows"></tbody>
+        </table>
+        <p class="note">시드를 짝지어 계산한 부트스트랩 95% 구간입니다. 동점을 제외한 변화 방향의 양측 정확 부호검정 8개에 Holm 보정을 적용했습니다. 쓴맛과 물 단독에서 MN9 발화가 없어 마지막 두 비교는 첫 두 비교와 같습니다. 실제 섭취량이나 행동 선택은 측정하지 않았습니다.</p>
+        <p id="replayed" class="note"></p>
+      </section>
+      <footer>
+        <span>EXP-03 · FlyWire v630</span>
+        <a href="/api/balance" download="balance.json">결과 JSON ↓</a>
+        <a href="/api/balance/trials.csv" download="trials.csv">시행별 CSV ↓</a>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

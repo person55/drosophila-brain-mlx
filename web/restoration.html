@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>연결 복원 실험 · 초파리 신경망</title>
+  <link rel="icon" href="/fly.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/experiment.css">
+  <link rel="stylesheet" href="/restoration.css">
+  <script defer src="/restoration.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/fly.svg" width="37" height="37" alt="">초파리 신경망<span>FlyWire v630</span></a>
+    <a class="back" href="/experiment.html"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>자극 판별 실험</a>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">EXP-02R &nbsp; / &nbsp; 시뮬레이션</div>
+        <div class="intro-title">
+          <h1>연결 복원 실험</h1>
+          <a class="back" id="focus-link" href="#focus" hidden>후속 실험 결과 ↓</a>
+          <a class="back" href="/balance.html">판별 성능과 감각 반응 →</a>
+        </div>
+        <p>최종 학습 회로에서 선택한 연결만 원래 가중치로 돌려 같은 자극을 다시 판별했습니다.</p>
+      </div>
+      <dl id="sample"></dl>
+    </div>
+    <div id="notice" role="status">
+      <p id="status">복원 결과를 불러오는 중…</p>
+      <button id="retry" hidden>다시 시도</button>
+    </div>
+    <div id="report" hidden>
+      <div class="settings">
+        <div class="switch" id="tasks-switch" role="group" aria-label="판별 과제"></div>
+        <div class="switch" id="sample-switch" role="group" aria-label="평가 표본"></div>
+      </div>
+      <div class="baseline">
+        <h2>복원 전 기준 <span id="baseline-name"></span></h2>
+        <dl id="baseline"></dl>
+      </div>
+      <div class="workspace">
+        <section class="ranking" aria-labelledby="rank-title">
+          <div class="heading">
+            <h2 id="rank-title">판별 여유의 변화</h2>
+            <label>정렬
+              <select id="sort">
+                <option value="magnitude">변화 크기순</option>
+                <option value="loss">감소가 큰 순</option>
+                <option value="gain">증가가 큰 순</option>
+              </select>
+            </label>
+          </div>
+          <p>막대는 <strong>복원 전 − 복원 후</strong>입니다. 오른쪽은 판별 여유 감소, 왼쪽은 증가입니다. 가는 선은 보정 전 95% 신뢰구간입니다.</p>
+          <p id="screening-note" hidden></p>
+          <div class="row-tools">
+            <div class="switch" id="kind-switch" role="group" aria-label="복원 단위"></div>
+            <label class="search">
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="m12.2 12.2 5.2 5.2"/></svg>
+              <input id="query" type="search" placeholder="뉴런 ID 검색" aria-label="출발 또는 도착 뉴런 ID 검색" inputmode="numeric" autocomplete="off">
+            </label>
+          </div>
+          <div class="row-caption">
+            <span id="count" role="status"></span>
+            <span id="scale" aria-hidden="true"></span>
+            <span>여유 차이</span>
+          </div>
+          <div id="rows" role="group" aria-label="복원 대상 선택"></div>
+          <p id="empty" hidden>해당 ID를 포함한 연결이 없습니다. <button id="reset">검색 지우기</button></p>
+          <p class="note" id="row-note"></p>
+          <a id="jump" href="#detail">선택한 결과 보기 ↓</a>
+        </section>
+        <aside id="detail" aria-label="선택한 복원 결과" tabindex="-1">
+          <div id="detail-body">
+            <div class="chosen-title">
+              <h2 id="chosen"></h2>
+              <button id="back-group" hidden>← 이전 묶음</button>
+            </div>
+            <dl id="identifiers"></dl>
+            <div class="estimate" aria-live="polite">
+              <p id="effect-name"></p>
+              <div><strong id="effect"></strong><span id="direction"></span></div>
+              <p id="interval"></p>
+            </div>
+            <table id="contrast" aria-label="기존 평가와 새 표본의 비교">
+              <thead><tr id="contrast-head"></tr></thead>
+              <tbody id="contrast-rows"></tbody>
+            </table>
+            <p class="note">화살표는 복원 전 → 후입니다. 정답은 개별 시행 수, 순위는 같은 시드에서 + 조건의 점수가 − 조건보다 높은 쌍의 수입니다. 동점은 순위에 포함하지 않습니다.</p>
+            <div id="matched" hidden>
+              <h3>같은 크기의 무작위 묶음</h3>
+              <p id="control-note"></p>
+              <table aria-label="무작위 복원의 판별 여유 차이">
+                <thead><tr><th scope="col">표본</th><th scope="col">최소</th><th scope="col">중앙값</th><th scope="col">최대</th></tr></thead>
+                <tbody id="control-range"></tbody>
+              </table>
+            </div>
+            <div id="membership" hidden>
+              <h3 id="members-title"></h3>
+              <p>연결을 누르면 하나만 복원한 결과로 이동합니다.</p>
+              <div id="members"></div>
+            </div>
+          </div>
+          <p id="no-detail" hidden>복원 대상을 선택하세요.</p>
+        </aside>
+      </div>
+      <section class="method" aria-labelledby="method-title">
+        <h2 id="method-title">결과 해석</h2>
+        <div>
+          <h3>판별 여유와 정답 수</h3>
+          <p>판별 여유는 정답 부호와 판별 점수를 곱한 값의 평균입니다. 값이 클수록 정답 쪽에 가깝습니다. 점수의 범위는 고정되어 있지 않습니다. 판별 기준인 0점을 넘지 않고도 여유가 달라질 수 있습니다. 여유 감소와 증가 횟수는 시드별 자극 쌍의 평균을 비교했습니다.</p>
+        </div>
+        <div>
+          <h3>신뢰구간과 부호검정</h3>
+          <p id="test-note"></p>
+        </div>
+        <div>
+          <h3>복원 범위</h3>
+          <p>나머지 가중치는 최종 학습 상태로 유지했습니다. 묶음의 변화는 개별 변화의 합과 다를 수 있습니다. 결과는 이 모형과 자극 조건에 한정되며 실제 초파리의 행동이나 학습을 측정하지 않습니다.</p>
+        </div>
+      </section>
+      <section id="focus" hidden aria-labelledby="focus-title">
+        <div class="heading">
+          <h2 id="focus-title">후속 실험 · 같은 뉴런으로 들어오는 연결</h2>
+          <span id="focus-seeds"></span>
+        </div>
+        <p id="focus-summary"></p>
+        <div id="gap-panel" hidden>
+          <h3>간격별 정답 수와 중추 뉴런의 발화</h3>
+          <div id="gap-columns"></div>
+          <p class="note">막대는 각 간격에서 맞힌 시행의 비율입니다. 오른쪽은 중추 뉴런의 시행당 평균 발화 수입니다. 긴 간격의 정답은 판별 점수가 0보다 낮은 경우입니다.</p>
+        </div>
+        <p class="note">화살표는 복원 전 → 후입니다. 이 표에서는 두 변화량 모두 <strong>복원 후 − 복원 전</strong>으로 계산해 양수가 증가를 뜻합니다. 작은 숫자는 보정 전 95% 부트스트랩 신뢰구간입니다.</p>
+        <table id="focus-table" aria-label="후속 표본의 연결별 복원 전후 비교">
+          <thead>
+            <tr>
+              <th scope="col">과제 · 연결</th>
+              <th scope="col" id="focus-correct"></th>
+              <th scope="col">정확도 변화<br>(%p)</th>
+              <th scope="col" id="focus-wins"></th>
+              <th scope="col">판별 여유<br>변화</th>
+              <th scope="col">정답 수<br>Holm 보정 p</th>
+              <th scope="col">판별 여유<br>Holm 보정 p</th>
+            </tr>
+          </thead>
+          <tbody id="focus-rows"></tbody>
+        </table>
+        <p class="note" id="focus-groups"></p>
+        <p class="note" id="focus-test"></p>
+        <p class="note">정답 수와 판별 여유는 같은 점수에서 계산됩니다. 두 조건의 점수가 함께 이동하면 순위를 유지해도 고정된 0점 기준으로 맞힌 횟수가 바뀔 수 있습니다. 이 표는 한 번 조정한 회로와 고정 판별기에서 얻은 결과입니다.</p>
+        <details>
+          <summary>개별 연결의 출발 뉴런, 가중치와 보정 p값 원자료</summary>
+          <div id="focus-raw"></div>
+        </details>
+      </section>
+      <footer><span>EXP-02R · 초파리 연결망 시뮬레이션</span><a href="/api/restoration" download="restoration.json">결과 JSON 내려받기 ↓</a></footer>
+    </div>
+  </main>
+</body>
+</html>

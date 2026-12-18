@@ -1,5 +1,7 @@
 # drosophila-brain-mlx
 
+[EXP-04 · 3D walking and neural feedback](docs/EXP-04.md) · [Windows CPU replay](docs/EXP-04.md#windows-pc의-첫-작업) · [Local development](docs/DEVELOPMENT.md)
+
 <p align="center">
   <img src="docs/figures/activity-film.png" width="480" alt="Recorded spikes in the MaleCNS pack at their neurons' soma positions, brain at the top and ventral nerve cord below, while sugar-sensing neurons of the right labellum receive 100 Hz input; the view turns once over one second of biological time">
 </p>

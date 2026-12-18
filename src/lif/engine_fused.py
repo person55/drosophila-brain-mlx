@@ -29,6 +29,7 @@ constant literals that broke mx.compile's parity in phase 2 (engine_chunked.run)
 from __future__ import annotations
 
 import time
+from typing import Protocol
 
 import mlx.core as mx
 import numpy as np
@@ -97,12 +98,23 @@ _state_kernel = mx.fast.metal_kernel(
 )
 
 
+class Feedback(Protocol):
+    """Gate a fixed pulse train at chunk boundaries, retaining all neural state."""
+
+    def sense(self, start_tick: int) -> bool: ...
+
+    def advance(self, end_tick: int, spike_counts: np.ndarray) -> None: ...
+
+
 def run(pack: core.Pack, stim: core.Stimulus, silenced: np.ndarray | None = None,
         chunk: int = 32, use_async: bool = True, warmup: int = 50,
         edge_split: int = EDGE_SPLIT, record: bool = False,
-        cap: int = spike_record.CAP) -> RunResult:
+        cap: int = spike_record.CAP, *, feedback: Feedback | None = None) -> RunResult:
     """record=True also returns the spike events, extracted on the device once per
-    chunk (lif.spike_record); cap is the most events one chunk may produce."""
+    chunk (lif.spike_record); cap is the most events one chunk may produce.
+    With feedback the engine synchronizes after each chunk. advance receives a
+    copy of cumulative counts, never device state. Warmup invokes no callbacks.
+    Gating withholds pulses but never changes target refractory exemptions."""
     # See engine_chunked.run: a non-positive chunk hangs the tick loop, a
     # negative warmup reaches mx.stack with nothing to stack. edge_split is
     # checked in engine_metal._kernel_for, which every tick goes through.
@@ -129,6 +141,7 @@ def run(pack: core.Pack, stim: core.Stimulus, silenced: np.ndarray | None = None
     target_slot = mx.array(slot)
 
     draws_u8 = stim.draws.astype(mx.uint8)
+    silent = mx.zeros_like(draws_u8) if feedback is not None else None
     n = stim.n_ticks
 
     def fresh():
@@ -136,14 +149,14 @@ def run(pack: core.Pack, stim: core.Stimulus, silenced: np.ndarray | None = None
         ring = [mx.zeros((N,), dtype=mx.uint8) for _ in range(core.DELAY_TICKS)]
         return st, ring
 
-    def encode(st, ring, t0, kk, spikes=None):
+    def encode(st, ring, t0, kk, spikes=None, drive=draws_u8):
         v, g, rfc, counts = st["v"], st["g"], st["rfc"], st["counts"]
         rl = st["rfc_reload"]
         for t in range(t0, t0 + kk):
             s = t % core.DELAY_TICKS
             contrib = propagate(ring[s], pack, n_src, edge_split, row_end=row_end)
             v, g, rfc, counts, spike = _state_kernel(
-                inputs=[v, g, rfc, counts, contrib, draws_u8[t], target_slot,
+                inputs=[v, g, rfc, counts, contrib, drive[t], target_slot,
                         rl, n_neurons, k["c_v0_term"], k["c_couple_g"],
                         k["c_decay_v"], k["c_decay_g"], k["c_v_th"],
                         k["c_w_syn"], k["c_w_ext"], k["c_v_0"]],
@@ -177,12 +190,15 @@ def run(pack: core.Pack, stim: core.Stimulus, silenced: np.ndarray | None = None
     while t < n:
         kk = min(chunk, n - t)
         spikes = [] if rec is not None else None
-        state, ring = encode(state, ring, t, kk, spikes)
+        drive = draws_u8 if feedback is None or feedback.sense(t) else silent
+        state, ring = encode(state, ring, t, kk, spikes, drive)
         out = rec.submit(spikes, t) if rec is not None else []
-        if use_async:
+        if use_async and feedback is None:
             mx.async_eval(*state.values(), *ring, *out)
         else:
             mx.eval(*state.values(), *ring, *out)
+        if feedback is not None:
+            feedback.advance(t + kk, np.array(state["counts"], copy=True))
         if rec is not None:
             rec.drain(keep=1)  # the previous chunk; see spike_record.Recorder
         t += kk

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>자극 판별 실험 · 초파리 신경망</title>
+  <link rel="icon" href="/fly.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/experiment.css">
+  <script src="/experiment.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/fly.svg" width="37" height="37" alt="">초파리 신경망<span id="version"></span></a>
+    <a class="back" href="/"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>3D 탐색기로</a>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">EXP-02 &nbsp; / &nbsp; 시뮬레이션</div>
+        <div class="heading">
+          <h1>자극 판별 실험</h1>
+          <a class="back" href="/restoration.html">연결 복원 결과<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <p>회로의 연결 가중치를 바꾼 뒤, 훈련에 쓰지 않은 자극을 얼마나 잘 구별하는지 비교합니다.</p>
+      </div>
+      <dl id="sample"></dl>
+    </div>
+
+    <div id="notice" role="status"><p id="status">실험 결과를 불러오는 중…</p><button id="retry" hidden>다시 시도</button></div>
+
+    <div id="report" hidden>
+      <section aria-labelledby="performance">
+        <div class="heading">
+          <h2 id="performance">단계별 판별 성능</h2>
+          <div class="switch" role="group" aria-label="그래프 지표">
+            <button data-metric="accuracy" aria-pressed="true">정확도</button>
+            <button data-metric="margin" aria-pressed="false">판별 여유</button>
+          </div>
+        </div>
+        <div class="split">
+          <div class="comparison">
+            <div id="tasks" role="group" aria-label="과제 선택"></div>
+            <div id="plot-wrap">
+              <svg id="plot" role="img" aria-label="여섯 단계의 과제별 판별 성능. 그래프 아래에 수치가 있습니다."></svg>
+              <div id="stages" role="group" aria-label="단계 선택"></div>
+              <div id="scores"></div>
+            </div>
+            <p class="note" id="metric-note"></p>
+          </div>
+          <aside aria-label="선택한 과제와 단계">
+            <h3 id="task-name"></h3>
+            <p id="description"></p>
+            <div class="classes"><span id="positive"></span><span id="negative"></span></div>
+            <div class="current" aria-live="polite">
+              <p id="current-stage"></p>
+              <strong id="current-score"></strong>
+              <span id="current-margin"></span>
+            </div>
+            <dl id="change"></dl>
+          </aside>
+        </div>
+        <p class="note" id="circuit-note"></p>
+        <div class="controls">
+          <h3>비교 기준 <span id="control-name"></span></h3>
+          <dl id="controls"></dl>
+        </div>
+        <p class="note" id="method"></p>
+        <p class="note">주 판별기는 직접 자극하지 않은 뉴런을 골라 시행 전체의 발화 수를 읽습니다. 비교 기준은 각각 따로 훈련한 판별기의 정확도입니다. 시간 구간을 쓴 두 판별기는 16 ms씩 12개 구간으로 발화를 나눕니다. <span id="shuffle-note"></span></p>
+        <details>
+          <summary>실험과 신뢰구간 읽기</summary>
+          <p>각 쌍은 같은 시드의 두 자극 조건으로 구성됩니다. 순서 과제와 방해 과제는 자극 환경을 달리해 같은 순서 판별을 시험합니다. +와 −는 두 자극에 붙인 분류 기호입니다.</p>
+          <p>최종 학습은 복원 직전인 네 번째 단계입니다. 정확도 차이는 최종 학습에서 원본을 뺀 퍼센트포인트(%p)입니다. 95% 신뢰구간은 두 단계의 평가 시드를 짝지어 부트스트랩으로 계산했습니다. 0을 포함하면 차이의 방향을 확정하기 어렵습니다.</p>
+          <p>이 결과는 연결망 모델을 대상으로 한 모의실험입니다. 실제 초파리의 학습이나 행동은 측정하지 않았습니다.</p>
+        </details>
+      </section>
+
+      <section aria-labelledby="cells-heading">
+        <div class="heading">
+          <h2 id="cells-heading">뉴런별 반응과 출력 차단</h2>
+          <label>과제 <select id="cell-task"></select></label>
+        </div>
+        <p>최종 학습 단계에서 판별기의 계수 하나를 0으로 바꾸거나, 회로 안에서 뉴런 하나의 출력을 차단했습니다.</p>
+        <div class="split cell-split">
+          <div class="scroll" id="cell-scroll" tabindex="0" aria-label="판별 뉴런 목록">
+            <table>
+              <thead><tr><th scope="col">뉴런 · FlyWire ID</th><th scope="col">계수</th><th scope="col">계수 제거 시<br>정확도 하락</th><th scope="col">출력 차단 후<br>정확도</th><th scope="col">출력 차단 후<br>MN9 변화</th></tr></thead>
+              <tbody id="cells"></tbody>
+            </table>
+          </div>
+          <aside aria-label="선택한 뉴런의 반응">
+            <h3 id="cell-name"></h3>
+            <code id="cell-id"></code>
+            <div id="response"></div>
+            <dl id="block"></dl>
+          </aside>
+        </div>
+        <p class="note">‘+ 점수가 높은 쌍’은 같은 시드에서 + 조건의 점수가 − 조건보다 높은 쌍을 출력 차단 전후로 센 값입니다. 동점은 세지 않습니다. 두 점수의 순서가 유지돼도 점수가 함께 이동하면 고정된 0점 기준에서 판별 정확도가 달라질 수 있습니다.</p>
+        <p class="note">계수는 표준화한 발화 수에 곱하는 값입니다. 계수 제거 시 하락 폭은 최종 정확도에서 제거 후 정확도를 뺀 값으로, 음수면 제거 후 정확도가 더 높습니다. MN9 변화는 차단 후 시행당 평균 발화 수에서 차단 전 값을 뺀 차이입니다. —는 차단 실험을 하지 않은 경우입니다.</p>
+        <div id="confirmation" hidden>
+          <div class="heading">
+            <h3>새 시드로 탐색적 반복</h3>
+            <label>반복 과제 <select id="confirm-task"></select></label>
+          </div>
+          <p id="repeat-method"></p>
+          <dl id="repeat-scores"></dl>
+          <p id="transfer" hidden></p>
+          <div class="scroll" tabindex="0" aria-label="새 시드로 반복한 뉴런별 반응과 정확도">
+            <table>
+              <thead><tr>
+                <th scope="col">뉴런 · FlyWire ID</th>
+                <th scope="col"><span id="rate-pos"></span><br>발화 확률 · 평균</th>
+                <th scope="col"><span id="rate-neg"></span><br>발화 확률 · 평균</th>
+                <th scope="col">계수 제거 후<br>정확도</th>
+                <th scope="col">출력 차단 후<br>정확도</th>
+                <th scope="col">차단 후 − 최종 학습<br>차이 · 95% 신뢰구간</th>
+                <th scope="col">+ 점수가 높은 쌍<br>차단 전 → 후</th>
+              </tr></thead>
+              <tbody id="repeat-cells"></tbody>
+            </table>
+          </div>
+          <p class="note">발화 확률과 시행당 평균 발화 수는 최종 학습 회로에서 차단 전에 측정했습니다. 정확도 차이의 95% 신뢰구간은 같은 시드끼리 짝지어 계산했습니다.</p>
+        </div>
+      </section>
+
+      <section id="lookup" aria-labelledby="lookup-heading" hidden>
+        <div class="heading">
+          <h2 id="lookup-heading">전체 뉴런 반응 조회</h2>
+          <label>조회 과제 <select id="lookup-task"></select></label>
+        </div>
+        <p id="lookup-description"></p>
+        <div class="lookup-tools">
+          <form id="lookup-form" role="search">
+            <label class="search">
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="m12.2 12.2 5.2 5.2"/></svg>
+              <input id="lookup-id" type="search" inputmode="numeric" autocomplete="off" placeholder="FlyWire ID 전체 입력" aria-label="조회할 뉴런의 FlyWire ID">
+            </label>
+            <button type="submit">조회</button>
+          </form>
+          <button id="use-selected">선택한 판별 뉴런</button>
+          <button id="use-input">입력 뉴런 예시</button>
+        </div>
+        <p id="lookup-status" role="status"></p>
+        <div id="lookup-result">
+          <div id="lookup-tables"></div>
+          <p class="note">막대는 한 번 이상 발화한 시행의 비율인 발화 확률을 나타냅니다. 평균 발화 수는 모든 시행을 포함합니다. 첫 발화 시간은 발화한 시행만 골라 시뮬레이션 시작부터 첫 발화까지 걸린 시간을 평균했습니다. —는 발화가 없었던 조건입니다.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="weight-heading">
+        <div class="heading">
+          <h2 id="weight-heading">연결 가중치와 복원</h2>
+          <span id="restoration"></span>
+        </div>
+        <p id="weight-summary"></p>
+        <p id="rollback"></p>
+        <div class="filter">
+          <label class="search">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="m12.2 12.2 5.2 5.2"/></svg>
+            <input id="filter" type="search" placeholder="출발 또는 도착 뉴런 ID" aria-label="연결의 출발 또는 도착 뉴런 ID로 검색">
+          </label>
+          <span id="matches" role="status"></span>
+        </div>
+        <div class="scroll" tabindex="0" aria-label="단계별 유효 가중치">
+          <table id="weights"><thead id="edge-head"></thead><tbody id="edges"></tbody></table>
+        </div>
+        <p class="note">표의 값은 부호를 포함한 유효 가중치입니다. 흰색은 원본과 다른 값, 회색은 같은 값입니다. 각 열의 연결 수는 전체 회로에서 원본과 다른 연결 수입니다. 전체 복원은 모든 변경을 되돌린 뒤 다시 시뮬레이션해 원본 발화 기록과 대조합니다.</p>
+      </section>
+      <footer><span>EXP-02 · 초파리 연결망 시뮬레이션</span><a href="/api/experiment2" download="experiment2.json">결과 JSON 내려받기 ↓</a></footer>
+    </div>
+  </main>
+</body>
+</html>
